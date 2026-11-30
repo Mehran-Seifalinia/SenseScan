@@ -2066,11 +2066,36 @@ def is_internal_route(value: str) -> bool:
 def is_sensitive_env_name(name: str) -> bool:
     upper = name.upper()
     return any(kw in upper for kw in (
-        "PASSWORD", "PASSWD", "SECRET", "KEY", "TOKEN", "CREDENTIAL",
-        "AUTH", "PRIVATE", "DATABASE", "DB_", "MONGO", "REDIS",
-        "MYSQL", "POSTGRES", "AWS", "AZURE", "GCP", "SMTP", "MAIL",
-        "STRIPE", "PAYPAL", "TWILIO", "SENDGRID", "SLACK", "GITHUB",
-        "GITLAB", "NPM", "PYPI", "JWT", "SESSION",
+        # Credentials and authentication
+        "PASSWORD", "PASSWD", "PASS_PHRASE", "SECRET",
+        "CREDENTIAL", "AUTH", "PRIVATE",
+
+        # Keys and tokens
+        "API_KEY", "ACCESS_KEY", "SECRET_KEY", "SIGNING_KEY",
+        "ENCRYPTION_KEY", "TOKEN", "BEARER", "JWT",
+
+        # Database and infrastructure
+        "DATABASE", "DB_", "MONGO", "REDIS", "MYSQL",
+        "POSTGRES", "MARIADB", "ORACLE", "SQLSERVER",
+
+        # Cloud providers
+        "AWS", "AZURE", "GCP", "GOOGLE_CLOUD",
+        "CLOUDINARY", "FIREBASE", "SUPABASE",
+
+        # Email and messaging
+        "SMTP", "MAIL", "SENDGRID", "MAILGUN",
+        "POSTMARK", "TWILIO",
+
+        # Payment services
+        "STRIPE", "PAYPAL", "BRAINTREE", "ADYEN",
+
+        # Source control and package registries
+        "GITHUB", "GITLAB", "BITBUCKET",
+        "NPM", "PYPI", "DOCKER",
+
+        # Application security and sessions
+        "SESSION", "COOKIE", "CSRF", "OAUTH",
+        "CLIENT_SECRET", "CLIENT_ID",
     ))
 
 
