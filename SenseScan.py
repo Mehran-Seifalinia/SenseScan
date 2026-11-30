@@ -192,15 +192,80 @@ DEFAULT_EXCLUDES = frozenset({
 
 
 TEXT_EXTENSIONS = frozenset({
-    ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte",
-    ".py", ".pyi", ".java", ".kt", ".scala", ".go", ".rs", ".rb", ".php",
-    ".c", ".h", ".cpp", ".hpp", ".cc", ".cs", ".swift", ".m", ".mm",
-    ".html", ".htm", ".css", ".scss", ".sass", ".less",
-    ".json", ".yml", ".yaml", ".toml", ".ini", ".cfg", ".conf",
-    ".xml", ".svg", ".md", ".txt", ".log", ".sql", ".map",
-    ".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd",
-    ".env", ".lock", ".gitignore", ".gitattributes", ".editorconfig",
-    ".properties", ".gradle", ".dockerfile", ".makefile",
+    # JavaScript / TypeScript / frontend
+    ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs",
+    ".vue", ".svelte", ".astro", ".mdx",
+
+    # Python
+    ".py", ".pyi", ".pyx", ".pxd", ".pxi", ".ipynb",
+
+    # JVM / .NET / compiled languages
+    ".java", ".kt", ".kts", ".scala", ".sc", ".groovy",
+    ".gvy", ".gradle", ".cs", ".fs", ".fsi", ".fsx",
+    ".vb", ".swift", ".m", ".mm",
+
+    # Systems / native / embedded
+    ".c", ".h", ".cpp", ".hpp", ".cc", ".hh", ".cxx", ".hxx",
+    ".rs", ".go", ".zig", ".nim", ".d", ".asm", ".s",
+
+    # Other programming languages
+    ".rb", ".php", ".phtml", ".lua", ".pl", ".pm",
+    ".r", ".jl", ".ex", ".exs", ".erl", ".hrl",
+    ".hs", ".lhs", ".clj", ".cljs", ".cljc", ".edn",
+    ".dart", ".elm", ".sol", ".vy", ".move",
+
+    # Shell / scripting
+    ".sh", ".bash", ".zsh", ".fish",
+    ".ps1", ".psm1", ".psd1", ".bat", ".cmd",
+    ".vbs", ".wsf",
+
+    # Web / styles / templates
+    ".html", ".htm", ".xhtml", ".css", ".scss",
+    ".sass", ".less", ".styl",
+    ".ejs", ".hbs", ".handlebars", ".mustache",
+    ".twig", ".pug", ".jade", ".liquid",
+    ".j2", ".jinja", ".jinja2", ".erb",
+    ".haml", ".slim", ".tpl", ".ftl", ".vm",
+
+    # Data / serialization
+    ".json", ".jsonc", ".json5", ".jsonl", ".ndjson",
+    ".yaml", ".yml", ".toml", ".xml", ".svg",
+    ".csv", ".tsv", ".ndjson", ".hjson",
+    ".plist", ".properties",
+
+    # API / schema / query languages
+    ".graphql", ".gql", ".proto", ".thrift",
+    ".avsc", ".avdl", ".wsdl", ".xsd",
+    ".sql", ".psql", ".pgsql", ".prisma", ".dbml",
+
+    # Infrastructure / DevOps / configuration
+    ".tf", ".tfvars", ".hcl", ".nomad", ".cue",
+    ".nix", ".pp", ".dockerfile", ".containerfile",
+    ".ini", ".cfg", ".conf", ".config", ".cnf",
+    ".service", ".socket", ".timer", ".target",
+    ".mount", ".automount", ".path", ".rules",
+    ".gradle", ".properties",
+
+    # Documentation / text / logs
+    ".md", ".markdown", ".mdown", ".rst", ".adoc",
+    ".asciidoc", ".txt", ".text", ".log",
+    ".out", ".err", ".trace",
+
+    # Build / package / dependency files
+    ".lock", ".sum", ".mod", ".work",
+    ".cmake", ".mk", ".mak", ".makefile",
+    ".bazel", ".bzl", ".buck",
+
+    # Certificates / keys (text-based formats)
+    ".pem", ".pub", ".key", ".asc",
+
+    # Git / editor / environment files
+    ".env", ".gitignore", ".gitattributes",
+    ".gitmodules", ".gitconfig", ".editorconfig",
+    ".dockerignore", ".npmrc", ".yarnrc",
+    ".pypirc", ".npmignore", ".browserslistrc",
+    ".htaccess", ".htpasswd", ".netrc",
+    ".npmrc", ".yarnrc.yml",
 })
 
 # Compressed containers are never opened; they are skipped silently.
