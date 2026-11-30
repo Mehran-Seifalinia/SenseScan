@@ -1867,11 +1867,75 @@ _API_LIKE_RE = re_compile(
 )
 
 
+
 _COMMON_FRONTEND_EXTS = (
-    ".js", ".mjs", ".cjs", ".jsx", ".tsx", ".ts", ".vue", ".svelte",
-    ".css", ".scss", ".sass", ".less", ".html", ".htm", ".map",
-    ".woff", ".woff2", ".ttf", ".eot", ".svg", ".ico",
+    # JavaScript
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".jsx",
+
+    # TypeScript
+    ".ts",
+    ".tsx",
+    ".mts",
+    ".cts",
+
+    # Frontend frameworks
+    ".vue",
+    ".svelte",
+    ".astro",
+
+    # Stylesheets
+    ".css",
+    ".scss",
+    ".sass",
+    ".less",
+    ".styl",
+
+    # HTML and templates
+    ".html",
+    ".htm",
+    ".xhtml",
+
+    # Source maps
+    ".map",
+
+    # Fonts
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".otf",
+    ".eot",
+
+    # Vector and icon assets
+    ".svg",
+    ".ico",
+
+    # Raster images
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".avif",
+    ".bmp",
+    ".tif",
+    ".tiff",
+
+    # Media assets
+    ".mp3",
+    ".mp4",
+    ".webm",
+    ".ogg",
+    ".wav",
+    ".m4a",
+    ".mov",
+
+    # Other frontend assets
+    ".wasm",
 )
+
 
 _COMMON_REL_DIRS = frozenset({
     "node_modules", "_framework", "_content", "static", "public",
@@ -1879,19 +1943,34 @@ _COMMON_REL_DIRS = frozenset({
     "components", "pages", "views", "scripts", "styles", "images",
 })
 
+
 def is_sensitive_relative_path(value: str) -> bool:
-    """Filter out common frontend-module imports; keep info-leak paths."""
+    """Filter common frontend imports while preserving information-leak paths."""
     v = value.strip()
-    low = v.lower()
+    low = v.casefold()
+    normalized = low.replace("\\", "/")
+
     # Parent-directory traversal may reveal filesystem layout.
-    if "/../" in low or low.startswith("../"):
+    if (
+        normalized.startswith("../")
+        or "/../" in normalized
+        or normalized.endswith("/..")
+        or normalized == ".."
+    ):
         return True
+
     # Generic frontend module/file imports are noise.
-    if low.endswith(_COMMON_FRONTEND_EXTS):
+    if normalized.endswith(_COMMON_FRONTEND_EXTS):
         return False
-    parts = [p for p in low.replace("\\", "/").split("/") if p and p != "."]
+
+    parts = [
+        p for p in normalized.split("/")
+        if p and p != "."
+    ]
+
     if any(p in _COMMON_REL_DIRS for p in parts):
         return False
+
     return True
 
 
