@@ -596,10 +596,59 @@ NOISE_URL_HOSTS = frozenset({
 })
 
 
+
+# File extensions that should not be accepted as email TLDs.
+# Deliberately excludes legitimate public TLDs such as .dev, .app,
+# .ai, .cloud, .tech, .art and .online.
+
 NON_EMAIL_TLDS = frozenset({
-    "png", "jpg", "jpeg", "gif", "svg", "webp", "css", "js", "json",
-    "woff", "woff2", "ttf", "eot", "map", "html", "ico", "mp4", "webm",
+
+    # Images
+    "png", "jpg", "jpeg", "gif", "svg", "webp",
+    "bmp", "tif", "tiff", "ico", "icns", "avif",
+    "apng", "heic", "heif", "raw", "psd", "eps",
+
+    # Stylesheets and frontend assets
+    "css", "scss", "sass", "less", "styl",
+    "map", "min", "bundle",
+
+    # JavaScript and TypeScript
+    "js", "mjs", "cjs", "jsx", "tsx", "ts",
+    "coffee", "wasm",
+
+    # Web and markup
+    "html", "htm", "xhtml", "xml", "xsl",
+    "xslt", "dtd", "json", "jsonld",
+    "yaml", "yml", "toml",
+
+    # Fonts
+    "woff", "woff2", "ttf", "otf", "eot",
+
+    # Audio and video
+    "mp3", "wav", "ogg", "oga", "flac",
+    "aac", "m4a", "opus", "mp4", "webm",
+    "avi", "mov", "mkv", "mpeg", "mpg",
+    "m4v", "3gp", "ts",
+
+    # Documents
+    "pdf", "doc", "docx", "xls", "xlsx",
+    "ppt", "pptx", "odt", "ods", "odp",
+    "rtf", "txt", "md", "csv",
+
+    # Archives and compressed files
+    "gz", "gzip", "bz2", "xz", "7z",
+    "rar", "tar", "tgz", "zst",
+
+    # Executables and binary files
+    "exe", "dll", "so", "dylib", "bin",
+    "dat", "class", "jar", "war", "pyc",
+
+    # Configuration and development files
+    "env", "ini", "cfg", "conf",
+    "properties", "lock", "log",
+    "sql", "sh", "bat", "ps1",
 })
+
 
 USERNAME_NOISE = frozenset({
     "any", "unknown", "void", "never", "object", "user", "users", "self", "this",
@@ -853,26 +902,136 @@ def is_valid_secret_token(value: str) -> bool:
     return is_valid_secret(value) and is_valid_token(value)
 
 
+
 def is_valid_email(value: str) -> bool:
-    v = value.strip().lower()
+    """
+    Validate email addresses while filtering common placeholders,
+    invalid domains and file-extension false positives.
+
+    Supports:
+    - Standard ASCII email addresses
+    - Plus addressing
+    - Internal and private DNS domains
+    - Punycode domains
+    - Case-insensitive placeholder filtering
+    """
+
+    if not isinstance(value, str):
+        return False
+
+    v = value.strip()
+
+    if not v or len(v) > 254:
+        return False
+
+    v = v.casefold()
+
+    # Known placeholder addresses.
     if v in PLACEHOLDER_EMAILS:
         return False
-    if "@" not in v or v.count("@") != 1:
+
+    if v.count("@") != 1:
         return False
-    local, _, domain = v.partition("@")
-    if not local or not domain or "." not in domain:
+
+    local, domain = v.split("@", 1)
+
+    if not local or not domain:
         return False
-    for bad in PLACEHOLDER_EMAIL_DOMAINS:
-        if domain == bad or domain.endswith("." + bad):
+
+    if len(local) > 64 or len(domain) > 253:
+        return False
+
+    # Reject whitespace and unsupported characters.
+    if any(c.isspace() for c in v):
+        return False
+
+    if any(c in v for c in "()[]{}<>,;:\\\""):
+        return False
+
+    # Local part must not start/end with a dot
+    # or contain consecutive dots.
+    if (
+        local.startswith(".")
+        or local.endswith(".")
+        or ".." in local
+    ):
+        return False
+
+    # Validate RFC-style dot-atom local part.
+    allowed_local = (
+        "abcdefghijklmnopqrstuvwxyz"
+        "0123456789"
+        "!#$%&'*+-/=?^_`{|}~."
+    )
+
+    if any(c not in allowed_local for c in local):
+        return False
+
+    # Normalize internationalized domains.
+    try:
+        ascii_domain = domain.encode("idna").decode("ascii")
+    except (UnicodeError, ValueError):
+        return False
+
+    if len(ascii_domain) > 253:
+        return False
+
+    # A dotted domain is required.
+    if "." not in ascii_domain:
+        return False
+
+    if (
+        ascii_domain.startswith(".")
+        or ascii_domain.endswith(".")
+        or ".." in ascii_domain
+    ):
+        return False
+
+    labels = ascii_domain.split(".")
+
+    # Validate DNS labels.
+    for label in labels:
+
+        if not label or len(label) > 63:
             return False
-    if len(v) > 254 or len(local) > 64:
+
+        if label.startswith("-") or label.endswith("-"):
+            return False
+
+        if not all(
+            c.isascii() and (c.isalnum() or c == "-")
+            for c in label
+        ):
+            return False
+
+    # Validate final domain label.
+    tld = labels[-1]
+
+    if len(tld) < 2:
         return False
-    if domain.startswith(".") or domain.endswith(".") or ".." in v:
+
+    if not (
+        tld.isalpha()
+        or tld.startswith("xn--")
+    ):
         return False
-    if any(c in v for c in " \t\r\n()[]{}<>,;:"):
+
+    # Reject file extensions masquerading as email TLDs.
+    if tld in NON_EMAIL_TLDS:
         return False
-    tld = domain.rsplit(".", 1)[-1]
-    return len(tld) >= 2 and tld.isalpha() and tld not in NON_EMAIL_TLDS
+
+    # Known placeholder domains.
+    for bad in PLACEHOLDER_EMAIL_DOMAINS:
+        bad = str(bad).casefold().strip().rstrip(".")
+
+        if (
+            ascii_domain == bad
+            or ascii_domain.endswith("." + bad)
+        ):
+            return False
+
+    return True
+
 
 
 def is_valid_username(value: str) -> bool:
