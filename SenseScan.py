@@ -2267,13 +2267,44 @@ _TECHS = (
 def _tech_id(name: str) -> str:
     return name.replace("/", "_").replace("@", "").replace(".", "_")
 
+
 _NON_SECRET_ENV_SUFFIX = (
-    r"(?:_URL|_URI|_HOST|_PORT|_TIMEOUT|_TTL|_EXPIRY|_INTERVAL|_SIZE"
-    r"|_LIMIT|_COUNT|_LEVEL|_MODE|_TYPE|_NAME|_PATH|_DIR|_ENABLED"
-    r"|_LENGTH|_FORMAT|_VERSION|_ENV|_REGION|_ZONE|_PREFIX|_SUFFIX"
-    r"|_METHOD|_PROTOCOL|_HEADER|_ATTEMPTS|_RETRIES|_DELAY|_BUFFER"
-    r"|_CHUNK|_THRESHOLD|_RATIO|_WEIGHT|_ALGORITHM)"
+    r"(?:"
+    r"_PORT"
+    r"|_TIMEOUT"
+    r"|_TTL"
+    r"|_EXPIRY"
+    r"|_INTERVAL"
+    r"|_SIZE"
+    r"|_LIMIT"
+    r"|_COUNT"
+    r"|_LEVEL"
+    r"|_MODE"
+    r"|_TYPE"
+    r"|_NAME"
+    r"|_ENABLED"
+    r"|_LENGTH"
+    r"|_FORMAT"
+    r"|_VERSION"
+    r"|_ENV"
+    r"|_REGION"
+    r"|_ZONE"
+    r"|_PREFIX"
+    r"|_SUFFIX"
+    r"|_METHOD"
+    r"|_PROTOCOL"
+    r"|_ATTEMPTS"
+    r"|_RETRIES"
+    r"|_DELAY"
+    r"|_BUFFER"
+    r"|_CHUNK"
+    r"|_THRESHOLD"
+    r"|_RATIO"
+    r"|_WEIGHT"
+    r"|_ALGORITHM"
+    r")"
 )
+
 
 def build_patterns() -> list[PatternSpec]:
     specs: list[PatternSpec] = []
