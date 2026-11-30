@@ -1937,41 +1937,115 @@ _COMMON_FRONTEND_EXTS = (
 )
 
 
+
 _COMMON_REL_DIRS = frozenset({
-    "node_modules", "_framework", "_content", "static", "public",
-    "assets", "dist", "build", "lib", "libs", "src", "vendor",
-    "components", "pages", "views", "scripts", "styles", "images",
+    # JavaScript package directories
+    "node_modules",
+    "bower_components",
+    "jspm_packages",
+    "web_modules",
+
+    # Framework-specific directories
+    "_framework",
+    "_content",
+    ".next",
+    ".nuxt",
+    ".output",
+    ".angular",
+    ".svelte-kit",
+    ".astro",
+    ".turbo",
+    ".vercel",
+    ".netlify",
+
+    # Static and public assets
+    "static",
+    "public",
+    "assets",
+    "images",
+    "img",
+    "fonts",
+    "media",
+    "icons",
+
+    # Build and distribution
+    "dist",
+    "build",
+    "out",
+    "output",
+    "release",
+    "coverage",
+
+    # Source code organization
+    "src",
+    "source",
+    "app",
+    "components",
+    "pages",
+    "views",
+    "layouts",
+    "templates",
+    "partials",
+    "modules",
+    "features",
+
+    # Scripts and styles
+    "scripts",
+    "styles",
+    "css",
+    "js",
+    "scss",
+    "sass",
+
+    # Libraries and dependencies
+    "lib",
+    "libs",
+    "vendor",
+    "vendors",
+    "packages",
+    "third_party",
+    "third-party",
+    "external",
+
+    # Documentation and examples
+    "docs",
+    "documentation",
+    "examples",
+    "samples",
+    "fixtures",
+    "mocks",
+    "test",
+    "tests",
+    "__tests__",
+    "__mocks__",
 })
+
+
 
 
 def is_sensitive_relative_path(value: str) -> bool:
     """Filter common frontend imports while preserving information-leak paths."""
     v = value.strip()
-    low = v.casefold()
-    normalized = low.replace("\\", "/")
+    normalized = v.casefold().replace("\\", "/")
 
     # Parent-directory traversal may reveal filesystem layout.
-    if (
-        normalized.startswith("../")
-        or "/../" in normalized
-        or normalized.endswith("/..")
-        or normalized == ".."
-    ):
+    parts = normalized.split("/")
+
+    if ".." in parts:
         return True
 
     # Generic frontend module/file imports are noise.
     if normalized.endswith(_COMMON_FRONTEND_EXTS):
         return False
 
-    parts = [
-        p for p in normalized.split("/")
-        if p and p != "."
-    ]
+    # Ignore paths containing common frontend directories.
+    parts = [p for p in parts if p and p != "."]
 
     if any(p in _COMMON_REL_DIRS for p in parts):
         return False
 
     return True
+
 
 
 def is_internal_route(value: str) -> bool:
