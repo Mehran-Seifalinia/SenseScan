@@ -1772,11 +1772,81 @@ def is_valid_ip(value: str) -> bool:
     return v != "255.255.255.255"
 
 
+
 _SYSTEM_PREFIXES = (
-    "/etc/", "/usr/", "/var/", "/home/", "/root/", "/opt/", "/tmp/",
-    "/bin/", "/sbin/", "/lib/", "/boot/", "/dev/", "/proc/", "/sys/",
-    "/mnt/", "/media/", "/srv/", "/run/", "/snap/", "/private/", "/Volumes/",
+    # Linux filesystem
+    "/etc/",
+    "/usr/",
+    "/var/",
+    "/home/",
+    "/root/",
+    "/opt/",
+    "/tmp/",
+    "/bin/",
+    "/sbin/",
+    "/lib/",
+    "/lib64/",
+    "/boot/",
+    "/dev/",
+    "/proc/",
+    "/sys/",
+    "/mnt/",
+    "/media/",
+    "/srv/",
+    "/run/",
+    "/snap/",
+    "/lost+found/",
+    "/selinux/",
+    "/sysroot/",
+
+    # Unix / BSD
+    "/usr/local/",
+    "/usr/X11R6/",
+    "/usr/pkg/",
+    "/usr/ports/",
+    "/usr/src/",
+    "/usr/obj/",
+    "/var/tmp/",
+    "/var/log/",
+    "/var/run/",
+    "/var/cache/",
+    "/var/lib/",
+    "/var/spool/",
+    "/var/mail/",
+    "/var/lock/",
+
+    # macOS
+    "/System/",
+    "/Library/",
+    "/Applications/",
+    "/Users/",
+    "/private/",
+    "/Volumes/",
+    "/Network/",
+    "/cores/",
+    "/dev/fd/",
+
+    # Windows - drive paths
+    "C:\\Windows\\",
+    "C:\\Program Files\\",
+    "C:\\Program Files (x86)\\",
+    "C:\\ProgramData\\",
+    "C:\\Users\\",
+    "C:\\System Volume Information\\",
+    "C:\\$Recycle.Bin\\",
+
+    # Windows - environment-independent paths
+    "\\Windows\\",
+    "\\Program Files\\",
+    "\\Program Files (x86)\\",
+    "\\ProgramData\\",
+    "\\System Volume Information\\",
+    "\\$Recycle.Bin\\",
+
+    # Windows - UNC paths
+    "\\\\",
 )
+
 _API_LIKE_RE = re_compile(r"(?:^|/)(?:api|rest|graphql|v\d+)(?:/|$)")
 
 _COMMON_FRONTEND_EXTS = (
@@ -1806,8 +1876,21 @@ def is_sensitive_relative_path(value: str) -> bool:
         return False
     return True
 
+
 def is_internal_route(value: str) -> bool:
-    return not value.startswith(_SYSTEM_PREFIXES) and not _API_LIKE_RE.search(value)
+    normalized = value.strip().replace("\\", "/")
+    normalized_lower = normalized.casefold()
+
+    system_prefixes = tuple(
+        prefix.replace("\\", "/").casefold()
+        for prefix in _SYSTEM_PREFIXES
+    )
+
+    return (
+        not normalized_lower.startswith(system_prefixes)
+        and not _API_LIKE_RE.search(value)
+    )
+
 
 
 def is_sensitive_env_name(name: str) -> bool:
