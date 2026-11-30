@@ -1610,12 +1610,28 @@ def is_valid_value(value: str, min_len: int = 3) -> bool:
 
 
 
-# Identifier-like values (req.body.password, userPassword) are code, not secrets.
+
+# Identifier-like values are code references, not actual secrets.
 CODE_REFERENCE_RE = re_compile(
-    r"^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+$"
-    r"|^[a-z]+(?:[A-Z][a-z0-9]+)+$"
-    r"|^[.,]\s*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+$"
+    r"^(?:"
+    # Property access: req.body.password, config.apiKey
+    r"[A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)+"
+
+    # CamelCase identifiers: userPassword, apiSecret
+    r"|[a-z]+(?:[A-Z][a-z0-9]*)+"
+
+    # Optional leading punctuation before property access
+    r"|[.,]\s*[A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)+"
+
+    # Bracket property access: req["password"], config['apiKey']
+    r"|[A-Za-z_$][\w$]*\s*\[\s*['\"][A-Za-z_$][\w$]*['\"]\s*\]"
+
+    # Optional chaining: user?.password, config?.apiKey
+    r"|[A-Za-z_$][\w$]*(?:\s*\?\.\s*[A-Za-z_$][\w$]*)+"
+
+    r")$"
 )
+
 _COMMENT_PREFIX_RE = re_compile(r"^[ \t]*(?:#|//|/\*)")
 _COMMENT_FILTER_TYPES = frozenset({"password_unquoted", "username_unquoted"})
 
