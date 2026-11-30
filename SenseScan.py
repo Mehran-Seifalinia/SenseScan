@@ -2105,20 +2105,163 @@ def is_sensitive_env_name(name: str) -> bool:
 # then ":", ":=", "=", "==", "===", "!=" or "!==" (JSON, YAML, JS, comparisons).
 _ASSIGN = r"""["'`]?\s*(?::=|:|=)\s*"""
 
+
 _TECHS = (
-    "react", "react-dom", "vue", "angular", "svelte", "jquery",
-    "jquery-ui", "bootstrap", "tailwindcss", "lodash", "axios",
-    "moment", "dayjs", "chart.js", "express", "next", "nuxt",
-    "koa", "fastify", "hapi", "typescript", "webpack", "vite",
-    "babel", "rollup", "esbuild", "parcel", "redux", "mobx",
-    "zustand", "recoil", "graphql", "socket.io", "three", "d3",
-    "jest", "mocha", "cypress", "playwright", "vitest",
-    "eslint", "prettier", "stripe", "firebase", "supabase",
-    "auth0", "mysql", "mysql2", "pg", "mongodb", "mongoose",
-    "redis", "sqlite3", "sequelize", "typeorm", "prisma",
-    "node", "django", "flask", "fastapi", "spring", "hibernate",
-    "laravel", "symfony", "rails", "wordpress", "drupal",
+    # Frontend frameworks
+    "react", "react-dom", "preact", "vue", "vue-router", "nuxt",
+    "angular", "svelte", "sveltekit", "solid-js", "alpinejs",
+    "lit", "astro", "qwik", "ember", "backbone", "mithril",
+    "marko", "stencil", "next", "nextjs", "remix", "gatsby",
+    "gridsome", "redwoodjs", "analog",
+
+    # UI frameworks and component libraries
+    "jquery", "jquery-ui", "bootstrap", "tailwindcss",
+    "bulma", "foundation", "semantic-ui", "fomantic-ui",
+    "materialize", "material-ui", "mui", "chakra-ui",
+    "ant-design", "antd", "mantine", "radix-ui",
+    "shadcn", "primereact", "primevue", "vuetify",
+    "quasar", "element-plus", "naive-ui", "headlessui",
+    "daisyui", "flowbite", "uikit", "ionic", "framework7",
+    "tamagui", "fluentui",
+
+    # JavaScript libraries
+    "lodash", "underscore", "ramda", "rxjs", "immer",
+    "axios", "got", "superagent", "ky", "node-fetch",
+    "whatwg-fetch", "jquery-validation", "moment", "dayjs",
+    "date-fns", "luxon", "numeral", "decimal.js",
+    "big.js", "uuid", "nanoid", "classnames",
+    "clsx", "dompurify", "sanitize-html", "marked",
+    "markdown-it", "showdown", "highlight.js",
+    "prismjs", "monaco-editor", "codemirror",
+    "quill", "tiptap", "ckeditor", "tinymce",
+    "fullcalendar", "fabric", "konva", "interactjs",
+    "sortablejs", "dragula", "gsap", "animejs",
+    "three", "babylonjs", "d3", "chart.js",
+    "highcharts", "echarts", "apexcharts", "recharts",
+    "plotly.js", "vis-network", "leaflet", "mapbox-gl",
+    "openlayers", "ol", "pixi.js", "phaser",
+
+    # State management
+    "redux", "redux-toolkit", "mobx", "zustand",
+    "recoil", "jotai", "valtio", "pinia", "vuex",
+    "nanostores", "effector", "xstate",
+
+    # Build tools and bundlers
+    "webpack", "vite", "rollup", "esbuild", "parcel",
+    "turbopack", "rspack", "farm", "rolldown",
+    "babel", "swc", "typescript", "gulp", "grunt",
+    "browserify", "snowpack", "lerna", "nx",
+    "turborepo", "rush", "tsup", "unbuild",
+
+    # Testing and code quality
+    "jest", "mocha", "chai", "jasmine", "vitest",
+    "cypress", "playwright", "puppeteer", "webdriverio",
+    "selenium", "testing-library", "sinon",
+    "eslint", "prettier", "stylelint", "biome",
+    "commitlint", "husky",
+
+    # API and communication
+    "graphql", "apollo", "urql", "relay",
+    "trpc", "grpc", "protobuf", "socket.io",
+    "sockjs", "ws", "pusher", "ably",
+    "stomp", "mqtt", "amqp",
+
+    # Backend frameworks and runtimes
+    "node", "express", "koa", "fastify", "hapi",
+    "nestjs", "adonisjs", "hono", "elysia",
+    "feathers", "sails", "loopback", "strapi",
+    "directus", "payload", "keystone",
+    "meteor", "deno", "bun",
+    "django", "flask", "fastapi", "starlette",
+    "tornado", "sanic", "aiohttp", "pyramid",
+    "bottle", "falcon", "litestar",
+    "spring", "spring-boot", "hibernate",
+    "quarkus", "micronaut", "vertx",
+    "laravel", "symfony", "codeigniter",
+    "cakephp", "yii", "slim", "lumen",
+    "rails", "sinatra", "hanami",
+    "aspnet", "aspnetcore", "dotnet",
+    "wordpress", "drupal", "joomla",
+    "magento", "prestashop", "opencart",
+
+    # Databases and ORMs
+    "mysql", "mysql2", "mariadb", "pg",
+    "postgres", "postgresql", "mongodb",
+    "mongoose", "redis", "ioredis", "sqlite",
+    "sqlite3", "better-sqlite3", "sequelize",
+    "typeorm", "prisma", "drizzle-orm",
+    "knex", "objection", "mikro-orm",
+    "bookshelf", "waterline", "dynamodb",
+    "mongoose", "couchdb", "pouchdb",
+    "cassandra", "neo4j", "elasticsearch",
+    "opensearch", "influxdb", "clickhouse",
+    "realm", "leveldb", "rocksdb",
+
+    # Authentication and security
+    "auth0", "firebase", "supabase",
+    "keycloak", "passport", "next-auth",
+    "authjs", "lucia", "clerk",
+    "jsonwebtoken", "jose", "bcrypt",
+    "bcryptjs", "argon2", "crypto-js",
+    "node-forge", "helmet", "csrf",
+    "csurf", "express-rate-limit",
+
+    # Cloud, infrastructure and deployment
+    "aws-sdk", "aws-amplify", "firebase-admin",
+    "cloudinary", "vercel", "netlify",
+    "serverless", "sst", "pulumi",
+    "terraform", "docker", "kubernetes",
+    "helm", "consul", "vault",
+    "prometheus", "grafana",
+
+    # Monitoring and analytics
+    "sentry", "datadog", "newrelic",
+    "opentelemetry", "bugsnag",
+    "rollbar", "logrocket", "fullstory",
+    "posthog", "mixpanel", "amplitude",
+    "segment", "google-analytics",
+    "gtag", "matomo", "hotjar",
+
+    # Payment and commerce
+    "stripe", "paypal", "braintree",
+    "adyen", "square", "razorpay",
+    "woocommerce", "shopify",
+
+    # Media, video and streaming
+    "hls.js", "m3u8-parser", "mpd-parser",
+    "dash.js", "shaka-player", "video.js",
+    "plyr", "jwplayer", "clappr",
+    "flv.js", "mpegts.js", "mux.js",
+    "hls-parser", "ffmpeg",
+
+    # File processing and utilities
+    "pdf.js", "pdf-lib", "jspdf",
+    "pizzip", "jszip", "archiver",
+    "sharp", "jimp", "canvas",
+    "xlsx", "exceljs", "papaparse",
+    "csv-parse", "fast-xml-parser",
+    "xml2js", "cheerio", "jsdom",
+
+    # Important package dependencies
+    "core-js", "regenerator-runtime",
+    "tslib", "whatwg-url", "undici",
+    "form-data", "formidable", "multer",
+    "compression", "cors", "body-parser",
+    "dotenv", "cross-env", "chalk",
+    "commander", "yargs", "inquirer",
+    "debug", "pino", "winston",
+    "morgan", "express-validator",
+    "ajv", "joi", "zod", "yup",
+    "class-validator", "class-transformer",
+
+    # Additional packages frequently found in bundles
+    "kurkle/color", "chartjs-plugin-zoom",
+    "chartjs-plugin-datalabels",
+    "chartjs-adapter-date-fns",
+    "chartjs-adapter-moment",
+    "corepack", "npm", "pnpm", "yarn",
 )
+
 
 
 def _tech_id(name: str) -> str:
@@ -2438,10 +2581,11 @@ def build_patterns() -> list[PatternSpec]:
                 rf"""|(?:cdnjs\.cloudflare\.com/ajax/libs/{esc}/(\d+(?:\.\d+)+))"""
                 rf"""|(?:unpkg\.com/{esc}@(\d+(?:\.\d+)+))"""
                 rf"""|(?:\bFROM\s+{esc}:(\d+(?:\.\d+)*(?:-[a-z0-9\-]+)?))"""
-                rf"""|(?:\b{esc}\s*(?:==|>=|~=|<=)\s*v?(\d+(?:\.\d+)+))""",
+                rf"""|(?:\b{esc}\s*(?:==|>=|~=|<=)\s*v?(\d+(?:\.\d+)+))"""
+                rf"""|(?:\b{esc}\s+(?:v|@version)\s*(\d+(?:\.\d+)+))""",
                 re_IGNORECASE,
             ),
-            capture_groups=(1, 2, 3, 4, 5, 6, 7),
+            capture_groups=(1, 2, 3, 4, 5, 6, 7, 8),
         ))
     # Version banners in JavaScript bundles and license comments.
     add(PatternSpec(
