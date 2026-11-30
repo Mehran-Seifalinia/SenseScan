@@ -396,7 +396,25 @@ def _is_bmp(head: bytes) -> bool:
     return int.from_bytes(head[14:18], "little") in _BMP_DIB_SIZES
 
 PDF_EXTENSIONS = frozenset({".pdf"})
-OFFICE_EXTENSIONS = frozenset({".docx", ".xlsx", ".pptx", ".odt", ".ods", ".odp"})
+OFFICE_EXTENSIONS = frozenset({
+    # Microsoft Office - Modern formats
+    ".docx",
+    ".xlsx",
+    ".pptx",
+
+    # Microsoft Office - Legacy formats
+    ".doc",
+    ".xls",
+    ".ppt",
+
+    # OpenDocument formats
+    ".odt",
+    ".ods",
+    ".odp",
+
+    # Other document formats
+    ".rtf",
+})
 
 CATEGORY_ORDER = (
     "credentials", "tokens", "private_keys", "database",
