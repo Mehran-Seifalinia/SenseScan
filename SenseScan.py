@@ -306,28 +306,86 @@ ARCHIVE_EXTENSIONS = frozenset({
 
 # Images are never content-scanned (no OCR); only their metadata is inspected.
 IMAGE_EXTENSIONS = frozenset({
-    ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".tif", ".tiff",
-    ".heic", ".heif", ".ico",
+    # JPEG
+    ".jpg", ".jpeg", ".jpe", ".jfif",
+
+    # PNG
+    ".png", ".apng",
+
+    # GIF
+    ".gif",
+
+    # BMP
+    ".bmp", ".dib",
+
+    # WebP
+    ".webp",
+
+    # TIFF
+    ".tif", ".tiff",
+
+    # HEIF / HEIC
+    ".heic", ".heif", ".heics", ".heifs",
+
+    # Icons
+    ".ico", ".cur",
+
+    # Modern image formats
+    ".avif", ".avifs",
+    ".jxl",
+    ".jp2", ".j2k", ".jpf", ".jpx", ".jpm", ".mj2",
+
+    # Camera RAW formats
+    ".raw", ".dng", ".cr2", ".cr3", ".nef",
+    ".nrw", ".arw", ".srf", ".sr2",
+    ".orf", ".rw2", ".raf", ".pef", ".ptx",
+    ".3fr", ".fff", ".iiq", ".k25", ".kdc",
+    ".mos", ".mrw", ".rwl", ".x3f",
+
+    # Other image formats
+    ".psd", ".xcf",
+    ".exr", ".hdr",
+    ".tga", ".icb", ".vda", ".vst",
+    ".pcx", ".pbm", ".pgm", ".ppm", ".pnm",
+    ".pam", ".sgi", ".rgb", ".rgba",
+    ".dds", ".ktx", ".ktx2",
+    ".jng", ".mng",
+    ".fits", ".fit", ".fts",
 })
 IMAGE_MAGIC = (
     b"\x89PNG",           # PNG
     b"\xff\xd8\xff",      # JPEG
     b"GIF8",              # GIF87a / GIF89a
     b"II*\x00",           # TIFF little-endian
-    b"MM\x00*",           # TIFF big-endian
+    b"MM\x00*",            # TIFF big-endian
     b"\x00\x00\x01\x00",  # ICO
     b"\x00\x00\x02\x00",  # CUR
+
+    b"BM",                # BMP
+    b"8BPS",              # Adobe Photoshop PSD
+    b"qoif",              # QOI
+    b"\x00\x00\x00\x0cjP  ",  # JPEG 2000 JP2
+    b"\xff\x4f\xff\x51",  # JPEG 2000 codestream
+    b"\x76\x2f\x31\x01",  # OpenEXR
+    b"FORM",              # IFF-based image formats
 )
 
 _WEBP_RIFF = b"RIFF"
 _WEBP_BRAND = b"WEBP"
 _HEIF_BOX = b"ftyp"
 _HEIF_BRANDS = frozenset({
+    # HEIC / HEIF
     b"heic", b"heix", b"hevc", b"hevx",
     b"heim", b"heis", b"hevm", b"hevs",
     b"mif1", b"msf1",
+
+    # AVIF
+    b"avif", b"avis",
 })
-_BMP_DIB_SIZES = frozenset({12, 40, 52, 56, 64, 108, 124})
+
+_BMP_DIB_SIZES = frozenset({
+    12, 16, 40, 52, 56, 64, 108, 124,
+})
 
 
 def _is_bmp(head: bytes) -> bool:
