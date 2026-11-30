@@ -3084,9 +3084,17 @@ OFFICE_META_RE = re_compile(
     r"<(?:[\w\-]+:)?([\w\-]+)(?:\s[^>]*)?>([^<]{1,512})</(?:[\w\-]+:)?\1>"
 )
 OFFICE_TAG_RE = re_compile(r"<[^>]+>")
+
 OFFICE_META_FILES = frozenset({
-    "docprops/core.xml", "docprops/app.xml", "docprops/custom.xml", "meta.xml",
+    # OOXML: DOCX, XLSX, PPTX
+    "docprops/core.xml",
+    "docprops/app.xml",
+    "docprops/custom.xml",
+
+    # OpenDocument: ODT, ODS, ODP
+    "meta.xml",
 })
+
 
 
 def extract_office(path: Path) -> tuple[str, dict[str, str]]:
