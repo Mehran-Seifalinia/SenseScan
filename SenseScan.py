@@ -85,13 +85,111 @@ EXIT_ERROR = 2
 EXIT_NO_FILES = 3
 EXIT_INTERRUPTED = 130
 
+
 # Build output folders (dist, build, ...) are intentionally NOT excluded:
 # bundled JS is exactly where leaked secrets usually end up.
+
 DEFAULT_EXCLUDES = frozenset({
-    ".git", "node_modules", ".venv", "venv", "__pycache__",
-    ".idea", ".vscode", "coverage", ".pytest_cache", ".mypy_cache",
-    ".tox", ".cache", ".gradle", ".mvn", ".parcel-cache",
+
+    # ── Version control ──
+    ".git",
+    ".svn",
+    ".hg",
+    ".bzr",
+    ".fossil-settings",
+
+    # ── JavaScript / Node.js dependencies ──
+    "node_modules",
+    "bower_components",
+    ".yarn",
+    ".pnp",
+    ".pnpm-store",
+
+    # ── Python environments and caches ──
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".hypothesis",
+    ".tox",
+    ".nox",
+    ".pytype",
+    ".pyre",
+    ".pants.d",
+    ".dmypy.json",
+
+    # ── IDE and editor metadata ──
+    ".idea",
+    ".vscode",
+    ".vs",
+    ".fleet",
+    ".zed",
+    ".history",
+    ".project",
+    ".settings",
+
+    # ── Generic caches and temporary data ──
+    ".cache",
+    "cache",
+    "caches",
+    "tmp",
+    "temp",
+    ".tmp",
+    ".temp",
+
+    # ── Java / JVM / Gradle / Maven ──
+    ".gradle",
+    ".mvn",
+    ".metadata",
+    ".classpath",
+    ".factorypath",
+
+    # ── Frontend tooling caches ──
+    ".parcel-cache",
+    ".turbo",
+    ".next_cache",
+    ".vite",
+    ".svelte-kit",
+    ".angular",
+    ".nuxt",
+    ".output-cache",
+    ".webpack",
+    ".rollup.cache",
+    ".eslintcache",
+
+    # ── Testing and coverage ──
+    "coverage",
+    ".nyc_output",
+    "test-results",
+    "playwright-report",
+    ".jest",
+    ".vitest",
+
+    # ── PHP / Composer ──
+    ".phpunit.cache",
+    ".php-cs-fixer.cache",
+    ".phpstan",
+    ".phpactor",
+    ".phpstorm.meta.php",
+
+    # ── Ruby ──
+    ".bundle",
+    ".yardoc",
+    ".rspec_status",
+
+    # ── Go ──
+    ".gocache",
+
+    # ── Miscellaneous tool caches ──
+    ".serverless",
+    ".docusaurus",
+    ".expo",
+    ".gradle-cache",
+    ".bower-cache",
 })
+
 
 TEXT_EXTENSIONS = frozenset({
     ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte",
@@ -902,136 +1000,26 @@ def is_valid_secret_token(value: str) -> bool:
     return is_valid_secret(value) and is_valid_token(value)
 
 
-
 def is_valid_email(value: str) -> bool:
-    """
-    Validate email addresses while filtering common placeholders,
-    invalid domains and file-extension false positives.
-
-    Supports:
-    - Standard ASCII email addresses
-    - Plus addressing
-    - Internal and private DNS domains
-    - Punycode domains
-    - Case-insensitive placeholder filtering
-    """
-
-    if not isinstance(value, str):
-        return False
-
-    v = value.strip()
-
-    if not v or len(v) > 254:
-        return False
-
-    v = v.casefold()
-
-    # Known placeholder addresses.
+    v = value.strip().lower()
     if v in PLACEHOLDER_EMAILS:
         return False
-
-    if v.count("@") != 1:
+    if "@" not in v or v.count("@") != 1:
         return False
-
-    local, domain = v.split("@", 1)
-
-    if not local or not domain:
+    local, _, domain = v.partition("@")
+    if not local or not domain or "." not in domain:
         return False
-
-    if len(local) > 64 or len(domain) > 253:
-        return False
-
-    # Reject whitespace and unsupported characters.
-    if any(c.isspace() for c in v):
-        return False
-
-    if any(c in v for c in "()[]{}<>,;:\\\""):
-        return False
-
-    # Local part must not start/end with a dot
-    # or contain consecutive dots.
-    if (
-        local.startswith(".")
-        or local.endswith(".")
-        or ".." in local
-    ):
-        return False
-
-    # Validate RFC-style dot-atom local part.
-    allowed_local = (
-        "abcdefghijklmnopqrstuvwxyz"
-        "0123456789"
-        "!#$%&'*+-/=?^_`{|}~."
-    )
-
-    if any(c not in allowed_local for c in local):
-        return False
-
-    # Normalize internationalized domains.
-    try:
-        ascii_domain = domain.encode("idna").decode("ascii")
-    except (UnicodeError, ValueError):
-        return False
-
-    if len(ascii_domain) > 253:
-        return False
-
-    # A dotted domain is required.
-    if "." not in ascii_domain:
-        return False
-
-    if (
-        ascii_domain.startswith(".")
-        or ascii_domain.endswith(".")
-        or ".." in ascii_domain
-    ):
-        return False
-
-    labels = ascii_domain.split(".")
-
-    # Validate DNS labels.
-    for label in labels:
-
-        if not label or len(label) > 63:
-            return False
-
-        if label.startswith("-") or label.endswith("-"):
-            return False
-
-        if not all(
-            c.isascii() and (c.isalnum() or c == "-")
-            for c in label
-        ):
-            return False
-
-    # Validate final domain label.
-    tld = labels[-1]
-
-    if len(tld) < 2:
-        return False
-
-    if not (
-        tld.isalpha()
-        or tld.startswith("xn--")
-    ):
-        return False
-
-    # Reject file extensions masquerading as email TLDs.
-    if tld in NON_EMAIL_TLDS:
-        return False
-
-    # Known placeholder domains.
     for bad in PLACEHOLDER_EMAIL_DOMAINS:
-        bad = str(bad).casefold().strip().rstrip(".")
-
-        if (
-            ascii_domain == bad
-            or ascii_domain.endswith("." + bad)
-        ):
+        if domain == bad or domain.endswith("." + bad):
             return False
-
-    return True
-
+    if len(v) > 254 or len(local) > 64:
+        return False
+    if domain.startswith(".") or domain.endswith(".") or ".." in v:
+        return False
+    if any(c in v for c in " \t\r\n()[]{}<>,;:"):
+        return False
+    tld = domain.rsplit(".", 1)[-1]
+    return len(tld) >= 2 and tld.isalpha() and tld not in NON_EMAIL_TLDS
 
 
 def is_valid_username(value: str) -> bool:
