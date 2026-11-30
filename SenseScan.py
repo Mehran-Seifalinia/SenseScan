@@ -179,6 +179,7 @@ SENSITIVE_META_KEYS = frozenset({
 NOISE_URL_HOSTS = frozenset({
     "w3.org", "schemas.xmlsoap.org", "ns.adobe.com", "purl.org",
     "xml.org", "xmlns.com", "json-schema.org", "schema.org",
+    "aka.ms", "microsoft.com", "asp.net",
 })
 
 NON_EMAIL_TLDS = frozenset({
@@ -480,7 +481,7 @@ def is_valid_plain_username(value: str) -> bool:
 
 
 def is_valid_url(value: str) -> bool:
-    v = value.strip().rstrip(".,;:)]}'\"")
+    v = value.strip().rstrip(".,;:)]}'\"`")
     if not v.startswith(("http://", "https://")):
         return False
     if len(v) < 10 or len(v) > 2048:
@@ -516,6 +517,32 @@ _SYSTEM_PREFIXES = (
 )
 _API_LIKE_RE = re_compile(r"(?:^|/)(?:api|rest|graphql|v\d+)(?:/|$)")
 
+_COMMON_FRONTEND_EXTS = (
+    ".js", ".mjs", ".cjs", ".jsx", ".tsx", ".ts", ".vue", ".svelte",
+    ".css", ".scss", ".sass", ".less", ".html", ".htm", ".map",
+    ".woff", ".woff2", ".ttf", ".eot", ".svg", ".ico",
+)
+
+_COMMON_REL_DIRS = frozenset({
+    "node_modules", "_framework", "_content", "static", "public",
+    "assets", "dist", "build", "lib", "libs", "src", "vendor",
+    "components", "pages", "views", "scripts", "styles", "images",
+})
+
+def is_sensitive_relative_path(value: str) -> bool:
+    """Filter out common frontend-module imports; keep info-leak paths."""
+    v = value.strip()
+    low = v.lower()
+    # Parent-directory traversal may reveal filesystem layout.
+    if "/../" in low or low.startswith("../"):
+        return True
+    # Generic frontend module/file imports are noise.
+    if low.endswith(_COMMON_FRONTEND_EXTS):
+        return False
+    parts = [p for p in low.replace("\\", "/").split("/") if p and p != "."]
+    if any(p in _COMMON_REL_DIRS for p in parts):
+        return False
+    return True
 
 def is_internal_route(value: str) -> bool:
     return not value.startswith(_SYSTEM_PREFIXES) and not _API_LIKE_RE.search(value)
@@ -730,12 +757,13 @@ def build_patterns() -> list[PatternSpec]:
             r"""cfg|ini|properties|db|sqlite3?|sh|bat|ps1|pcap|htpasswd|npmrc|map))['"`]""",
             re_IGNORECASE)))
     add(PatternSpec("paths_internal", "relative_path",
-        re_compile(r"""(?<![\w.:/\\])(\.\.?/[\w\-./%]*[\w\-/%])""")))
+        re_compile(r"""(?<![\w.:/\\])(\.\.?/[\w\-./%]*[\w\-/%])"""),
+        validator=is_sensitive_relative_path))
     add(PatternSpec("paths_internal", "module_path",
         re_compile(
-            r"""(?:\bfrom\s+|\bimport\s+|\brequire\s*\(\s*)"""
+            r"""(?:\bfrom\s+|\bimport\s*\(?\s*|\brequire\s*\(\s*)"""
             r"""['"]([./][\w\-./%]{1,200})['"]"""
-        )))
+        ), validator=is_sensitive_relative_path))
     add(PatternSpec("paths_internal", "absolute_internal_path",
         re_compile(r"""['"](/[\w\-./%]{2,200})['"]"""),
         validator=is_internal_route))
@@ -1273,7 +1301,12 @@ def extract_match_value(match: re_Match[str], spec: PatternSpec) -> str | None:
     if value is None:
         value = match.group(0).strip()
     if spec.type == "http_url":
-        value = value.rstrip(".,:")
+        value = value.rstrip(".,:;)]}'\"`")
+    # Dynamic URL/endpoint templates are code, not concrete secrets.
+    if value and spec.category in ("urls", "api_endpoints_complete",
+                                   "api_endpoints_partial"):
+        if "${" in value or "{{" in value:
+            return None
     if value and (spec.method_group or spec.default_method):
         method: str | None = None
         if spec.method_group:
