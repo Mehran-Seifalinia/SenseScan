@@ -919,9 +919,126 @@ NON_EMAIL_TLDS = frozenset({
 })
 
 
+
 USERNAME_NOISE = frozenset({
-    "any", "unknown", "void", "never", "object", "user", "users", "self", "this",
+    # Generic identifiers
+    "any",
+    "unknown",
+    "user",
+    "users",
+    "self",
+    "this",
+    "me",
+    "someone",
+    "somebody",
+    "nobody",
+    "anonymous",
+    "undefined_user",
+
+    # JavaScript / TypeScript keywords and values
+    "void",
+    "never",
+    "object",
+    "function",
+    "return",
+    "default",
+    "typeof",
+    "instanceof",
+    "new",
+    "delete",
+    "null",
+    "undefined",
+    "true",
+    "false",
+    "nan",
+    "infinity",
+
+    # Generic data types
+    "string",
+    "number",
+    "boolean",
+    "symbol",
+    "bigint",
+    "array",
+    "date",
+    "regexp",
+    "map",
+    "set",
+    "promise",
+    "error",
+
+    # Generic property names
+    "id",
+    "name",
+    "value",
+    "type",
+    "key",
+    "label",
+    "title",
+    "description",
+    "property",
+    "properties",
+    "field",
+    "fields",
+    "data",
+    "result",
+    "response",
+    "request",
+    "parameter",
+    "params",
+    "options",
+    "config",
+    "configuration",
+    "metadata",
+    "prototype",
+    "constructor",
+
+    # Authentication-related generic terms
+    "login",
+    "logout",
+    "account",
+    "username",
+    "user_name",
+    "userid",
+    "user_id",
+    "email",
+    "password",
+    "token",
+    "access_token",
+    "refresh_token",
+    "authorization",
+    "authentication",
+
+    # Placeholder and test values
+    "test",
+    "testing",
+    "demo",
+    "sample",
+    "example",
+    "placeholder",
+    "dummy",
+    "fake",
+    "temp",
+    "temporary",
+    "guest",
+    "changeme",
+    "yourname",
+    "your_name",
+    "your_username",
+    "your_user",
+    "insert_username",
+    "enter_username",
+    "replace_me",
+    "not_set",
+    "notset",
+    "unset",
+    "none",
+    "n/a",
+    "na",
+    "nil",
+    "empty",
 })
+
 
 PLACEHOLDER_VALUES = frozenset({
     "", "null", "none", "nil", "undefined", "true", "false", "nan",
@@ -1204,6 +1321,8 @@ def is_valid_username(value: str) -> bool:
     if v.upper() in ("GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"):
         return False
     if v.startswith(("/", ".")) or v.lower() in USERNAME_NOISE:
+        return False
+    if v.casefold() in USERNAME_NOISE:
         return False
     return not looks_like_code(v)
 
