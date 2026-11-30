@@ -1284,13 +1284,74 @@ PLACEHOLDER_VALUES = frozenset({
 })
 
 
+
 PLACEHOLDER_EMAILS = frozenset({
-    "user@example.com", "example@example.com", "test@test.com",
-    "email@example.com", "name@example.com", "you@example.com",
-    "user@domain.com", "admin@example.com", "info@example.com",
-    "noreply@example.com", "no-reply@example.com", "user@example.org",
-    "user@example.net", "someone@example.com", "user@localhost",
+    # Existing placeholders
+    "user@example.com",
+    "example@example.com",
+    "test@test.com",
+    "email@example.com",
+    "name@example.com",
+    "you@example.com",
+    "user@domain.com",
+    "admin@example.com",
+    "info@example.com",
+    "noreply@example.com",
+    "no-reply@example.com",
+    "user@example.org",
+    "user@example.net",
+    "someone@example.com",
+    "user@localhost",
+
+    # Common example.com variations
+    "test@example.com",
+    "testing@example.com",
+    "demo@example.com",
+    "sample@example.com",
+    "dummy@example.com",
+    "fake@example.com",
+    "foo@example.com",
+    "bar@example.com",
+    "john@example.com",
+    "jane@example.com",
+    "john.doe@example.com",
+    "jane.doe@example.com",
+    "first.last@example.com",
+    "firstname.lastname@example.com",
+    "contact@example.com",
+    "support@example.com",
+    "admin@example.org",
+    "admin@example.net",
+    "test@example.org",
+    "test@example.net",
+    "email@example.org",
+    "email@example.net",
+    "name@example.org",
+    "name@example.net",
+    "noreply@example.org",
+    "noreply@example.net",
+    "no-reply@example.org",
+    "no-reply@example.net",
+
+    # Common generic test addresses
+    "test@test.org",
+    "test@test.net",
+    "demo@demo.com",
+    "sample@sample.com",
+    "user@test.com",
+    "admin@test.com",
+    "foo@bar.com",
+    "foo@localhost",
+    "test@localhost",
+    "example@localhost",
+
+    # Reserved example domains
+    "user@example.edu",
+    "admin@example.edu",
+    "test@example.edu",
+    "example@example.edu",
 })
+
 
 PLACEHOLDER_EMAIL_DOMAINS = frozenset({
     "example.com", "example.org", "example.net", "example.edu",
