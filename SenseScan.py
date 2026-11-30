@@ -2937,16 +2937,77 @@ def extract_pdf(path: Path) -> tuple[str, dict[str, str]]:
     return "\n".join(parts), meta
 
 
+
 _META_SKIP = frozenset({
-    "MakerNote", "PrintImageMatching", "ExifOffset", "GPSInfo",
-    "InteroperabilityOffset", "ComponentsConfiguration", "ExifVersion",
+    # Existing structural EXIF tags
+    "MakerNote",
+    "PrintImageMatching",
+    "ExifOffset",
+    "GPSInfo",
+    "InteroperabilityOffset",
+    "ComponentsConfiguration",
+    "ExifVersion",
     "FlashPixVersion",
+
+    # Image storage and layout information
+    "StripOffsets",
+    "StripByteCounts",
+    "RowsPerStrip",
+    "TileOffsets",
+    "TileByteCounts",
+    "JPEGInterchangeFormat",
+    "JPEGInterchangeFormatLength",
+
+    # Technical image properties
+    "XResolution",
+    "YResolution",
+    "ResolutionUnit",
+    "YCbCrSubSampling",
+    "YCbCrPositioning",
+    "PlanarConfiguration",
+    "BitsPerSample",
+    "SamplesPerPixel",
+    "Compression",
+    "PhotometricInterpretation",
 })
+
+
 _INFO_SKIP = frozenset({
-    "exif", "icc_profile", "transparency", "dpi", "gamma", "progressive",
-    "progression", "jfif", "jfif_version", "jfif_unit", "jfif_density",
-    "adobe", "adobe_transform", "duration", "loop", "background", "version",
+    # EXIF is extracted separately
+    "exif",
+
+    # Color profiles and rendering information
+    "icc_profile",
+    "transparency",
+    "dpi",
+    "gamma",
+    "chromaticity",
+    "srgb",
+    "background",
+
+    # JPEG/JFIF technical information
+    "progressive",
+    "progression",
+    "jfif",
+    "jfif_version",
+    "jfif_unit",
+    "jfif_density",
+    "adobe",
+    "adobe_transform",
+
+    # Animation properties
+    "duration",
+    "loop",
+    "disposal",
+    "blend",
+
+    # Image format properties
+    "interlace",
+    "bits",
+    "aspect",
+    "tile",
 })
+
 
 
 def _fmt_number(value: Any) -> str | None:
