@@ -77,7 +77,7 @@ except (ImportError, AttributeError):
     _HAS_WINDLL = False
 
 
-TOOL_VERSION = "2.0.0"
+TOOL_VERSION = "2.2.0"
 
 EXIT_SUCCESS = 0
 EXIT_FINDINGS = 1
@@ -268,10 +268,40 @@ TEXT_EXTENSIONS = frozenset({
     ".npmrc", ".yarnrc.yml",
 })
 
-# Compressed containers are never opened; they are skipped silently.
+# Compressed containers and package archives are skipped silently.
 ARCHIVE_EXTENSIONS = frozenset({
-    ".zip", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".7z", ".rar",
-    ".jar", ".war", ".ear", ".apk", ".ipa", ".whl", ".egg",
+    # ZIP-based archives
+    ".zip", ".zipx", ".jar", ".war", ".ear",
+    ".apk", ".aab", ".ipa", ".whl", ".egg",
+    ".epub", ".docx", ".xlsx", ".pptx",
+
+    # TAR and compressed TAR archives
+    ".tar", ".tar.gz", ".tgz",
+    ".tar.bz2", ".tbz", ".tbz2",
+    ".tar.xz", ".txz",
+    ".tar.zst", ".tzst",
+    ".tar.lz", ".tar.lzma",
+
+    # Standalone compression formats
+    ".gz", ".bz2", ".xz", ".lz", ".lzma",
+    ".zst", ".br", ".lzo", ".lz4",
+    ".Z",
+
+    # Other archive formats
+    ".7z", ".rar", ".cab",
+    ".arj", ".ace", ".alz",
+    ".arc", ".ark", ".lha", ".lzh",
+    ".zoo", ".pak", ".cpio",
+    ".iso", ".img",
+
+    # Package / distribution archives
+    ".deb", ".rpm", ".dmg",
+    ".pkg", ".msi", ".msp",
+    ".crx", ".xpi", ".vsix",
+    ".nupkg", ".snupkg",
+
+    # Container / virtual disk formats
+    ".vhd", ".vhdx", ".vmdk", ".qcow2",
 })
 
 # Images are never content-scanned (no OCR); only their metadata is inspected.
