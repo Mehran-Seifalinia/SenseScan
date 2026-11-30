@@ -1353,12 +1353,63 @@ PLACEHOLDER_EMAILS = frozenset({
 })
 
 
+
 PLACEHOLDER_EMAIL_DOMAINS = frozenset({
-    "example.com", "example.org", "example.net", "example.edu",
-    "test.com", "test.org", "test.net", "test.local", "test",
-    "domain.com", "domain.org", "domain.net", "localhost",
-    "email.com", "email.org", "mail.local",
+    # Reserved example domains (RFC 2606 / RFC 6761)
+    "example.com",
+    "example.org",
+    "example.net",
+    "example.edu",
+    "example.test",
+    "example.invalid",
+
+    # Test and development domains
+    "test",
+    "test.com",
+    "test.org",
+    "test.net",
+    "test.local",
+    "testing",
+    "testing.local",
+    "demo",
+    "demo.com",
+    "demo.local",
+    "sample",
+    "sample.com",
+    "dummy",
+    "dummy.com",
+
+    # Generic placeholder domains
+    "domain.com",
+    "domain.org",
+    "domain.net",
+    "yourdomain.com",
+    "your-domain.com",
+    "example-domain.com",
+    "placeholder.com",
+    "placeholder.local",
+    "fake.com",
+    "fake.local",
+
+    # Generic email placeholder domains
+    "email.com",
+    "email.org",
+    "email.net",
+    "mail.local",
+    "mail.test",
+
+    # Local and development environments
+    "localhost",
+    "local",
+    "localdomain",
+    "internal",
+    "invalid",
+    "dev.local",
+    "test.local",
+    "example.local",
+    "localhost.localdomain",
 })
+
 
 
 class Colors:
