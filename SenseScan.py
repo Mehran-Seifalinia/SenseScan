@@ -164,17 +164,105 @@ MAX_OFFICE_ENTRY = 64 * 1024 * 1024
 MAX_OFFICE_TOTAL = 256 * 1024 * 1024
 DEFAULT_MAX_SIZE = 50 * 1024 ** 2  # 50 MB
 
-# Metadata keys (lowercased) that are reported as findings on their own.
+
+# Metadata keys (canonical lowercase alphanumeric) reported as findings.
+# Covers EXIF, IPTC, XMP, PDF, Office and common application/system metadata.
 SENSITIVE_META_KEYS = frozenset({
-    "author", "creator", "producer", "subject", "keywords", "artist",
-    "copyright", "software", "make", "model", "hostcomputer", "ownername",
-    "cameraownername", "bodyserialnumber", "lensserialnumber", "imageuniqueid",
-    "usercomment", "imagedescription", "xpauthor", "xpcomment", "xpkeywords",
-    "xpsubject", "documentname", "datetimeoriginal", "datetime", "comment",
-    "description", "source", "lastmodifiedby", "company", "manager",
-    "application", "appversion", "initial-creator", "generator",
-    "creation-date", "creationdate", "moddate", "created", "modified", "xmp",
+    # General identity and ownership
+    "author", "creator", "producer", "subject", "keywords",
+    "artist", "copyright", "owner", "ownername", "ownerid",
+    "username", "userid", "fullname", "firstname", "lastname",
+    "displayname", "nickname", "email", "contact", "contactinfo",
+
+    # Document and content information
+    "title", "description", "imagedescription", "documentname",
+    "documenttitle", "objectname", "headline", "caption",
+    "captionabstract", "comment", "usercomment", "instructions",
+    "specialinstructions", "source", "credit", "byline",
+    "bylinetitle", "writereditor", "jobid", "identifier",
+    "originaltransmissionreference", "category", "contentstatus",
+    "language", "rights", "usageterms", "license",
+
+    # EXIF - Camera and image information
+    "make", "model", "cameramodel", "cameramake",
+    "cameraownername", "cameraowner", "bodyserialnumber",
+    "internalserialnumber", "serialnumber", "lensserialnumber",
+    "lensmodel", "lensmake", "lensid", "lensinfo",
+    "imageuniqueid", "imageid", "imageidentifier",
+    "photographicimageserialnumber", "ownername",
+    "exifserialnumber", "photographer", "software",
+    "datetime", "datetimeoriginal", "datetimedigitized",
+    "datetimedigitised", "offsettime", "offsettimeoriginal",
+    "offsettimedigitized", "subsectime", "subsectimeoriginal",
+    "subsectimedigitized", "flashpixversion",
+
+    # EXIF - Windows XP metadata
+    "xpauthor", "xpcomment", "xpkeywords",
+    "xpsubject", "xptitle",
+
+    # IPTC - Editorial and location information
+    "city", "sublocation", "province", "provincestate",
+    "country", "countryname", "countrycode",
+    "location", "locationcreated", "locationshown",
+    "datecreated", "timecreated", "digitalcreationdate",
+    "digitalcreationtime", "dateexpired", "datevalidated",
+    "urgency", "destination", "editstatus",
+    "releaseDate", "releaseTime",
+
+    # XMP - Document identity and history
+    "xmp", "xmpmetadata", "xmpcreator", "creatortool",
+    "metadata", "metadatadate", "createdate", "modifydate",
+    "modifieddate", "creationdate", "moddate",
+    "originaldocumentid", "documentid", "instanceid",
+    "renditionclass", "versionid", "derivedfrom",
+    "managedfrom", "history", "historysoftwareagent",
+    "historyaction", "historyinstanceid",
+    "historywhen", "historyparameters",
+    "label", "nickname", "identifier",
+
+    # PDF metadata
+    "pdfversion", "trapped", "creationdate", "moddate",
+    "lastmodifiedby", "lastprinted", "producer",
+    "creator", "author", "company", "manager",
+
+    # Microsoft Office and OpenDocument properties
+    "application", "appname", "applicationname",
+    "appversion", "template", "revision",
+    "totaleditingtime", "lastsavedby",
+    "lastprintedby", "revisedby", "editor",
+    "reviewer", "manager", "company",
+    "initialcreator", "initialcreatorname",
+    "generator", "documentstatistics",
+
+    # System and device identification
+    "hostcomputer", "hostname", "computername",
+    "machinename", "deviceid", "deviceidentifier",
+    "machineid", "systemid", "systemname",
+    "workstation", "domain", "networkname",
+
+    # Additional file timestamps
+    "created", "modified", "creationtime",
+    "modificationtime", "filecreatedate",
+    "filemodifydate", "datecreated", "datemodified",
+
+    # GPS - Common EXIF GPS fields
+    "gpslatitude", "gpslatituderef",
+    "gpslongitude", "gpslongituderef",
+    "gpsaltitude", "gpsaltituderef",
+    "gpsdatestamp", "gpstimestamp",
+    "gpsspeed", "gpsspeedref",
+    "gpstrack", "gpstrackref",
+    "gpsimage direction", "gpsimgdirection",
+    "gpsimgdirectionref", "gpsdestlatitude",
+    "gpsdestlatituderef", "gpsdestlongitude",
+    "gpsdestlongituderef", "gpsdestbearing",
+    "gpsdestbearingref", "gpsdestdistance",
+    "gpsdestdistanceref", "gpsprocessingmethod",
+    "gpsareainformation", "gpsmapdatum",
+    "gpsmeasuremode", "gpsstatus",
+    "gpsdifferential", "gpshpositioningerror",
 })
+
 
 NOISE_URL_HOSTS = frozenset({
     "w3.org", "schemas.xmlsoap.org", "ns.adobe.com", "purl.org",
@@ -1118,11 +1206,64 @@ def extract_printable_strings(data: bytes) -> str:
     return "\n".join(m.decode("utf-8", errors="ignore") for m in PRINTABLE_RE.findall(data))
 
 
+
 def is_sensitive_meta_key(key: str) -> bool:
-    low = key.lower()
-    if low in SENSITIVE_META_KEYS:
+    """
+    Detect sensitive metadata keys across EXIF, IPTC, XMP,
+    PDF, Office and common system metadata formats.
+    """
+
+    low = str(key).casefold().strip()
+
+    # Normalize separators and formatting differences.
+    normalized = "".join(ch for ch in low if ch.isalnum())
+
+    if normalized in SENSITIVE_META_KEYS:
         return True
-    return low.startswith("gps.") and "version" not in low
+
+    # Handle GPS keys with different namespace representations:
+    # GPS.Latitude, GPSLatitude, GPSInfo.GPSLatitude, etc.
+    if normalized.startswith("gps"):
+
+        if "version" in normalized:
+            return False
+
+        gps_fields = (
+            "latitude",
+            "latituderef",
+            "longitude",
+            "longituderef",
+            "altitude",
+            "altituderef",
+            "datestamp",
+            "timestamp",
+            "speed",
+            "speedref",
+            "track",
+            "trackref",
+            "imgdirection",
+            "imgdirectionref",
+            "destlatitude",
+            "destlatituderef",
+            "destlongitude",
+            "destlongituderef",
+            "destbearing",
+            "destbearingref",
+            "destdistance",
+            "destdistanceref",
+            "processingmethod",
+            "areainformation",
+            "mapdatum",
+            "measuremode",
+            "status",
+            "differential",
+            "hpositioningerror",
+        )
+
+        return any(normalized.endswith(field) for field in gps_fields)
+
+    return False
+
 
 
 def extract_pdf(path: Path) -> tuple[str, dict[str, str]]:
@@ -1421,18 +1562,33 @@ def scan_file(
     if content:
         findings.extend(scan_content(content, str(path), patterns, excluded_patterns))
 
+    
     for key, val in metadata.items():
-        # Metadata values go through the normal patterns (emails, paths, ...).
+
+        value_text = str(val).strip()
+
+        if not value_text:
+            continue
+
+        # Scan metadata values using normal detection patterns.
         findings.extend(scan_content(
-            f"{key}: {val}", str(path), patterns, excluded_patterns,
-            source=f"metadata.{kind}", fixed_line=-1))
-        # Identifying tags (author, GPS, camera serial, ...) are reported directly.
-        if ("metadata" not in excluded_categories and val.strip()
-                and is_sensitive_meta_key(key)):
+            f"{key}: {value_text}",
+            str(path),
+            patterns,
+            excluded_patterns,
+            source=f"metadata.{kind}",
+            fixed_line=-1,
+        ))
+
+        # Report identifying metadata keys directly.
+        if (
+            "metadata" not in excluded_categories
+            and is_sensitive_meta_key(key)
+        ):
             findings.append(Finding(
                 category="metadata",
                 type=f"{kind}_tag",
-                value=f"{key}: {val.strip()[:512]}",
+                value=f"{key}: {value_text[:512]}",
                 file=str(path),
                 line=-1,
                 column=0,
