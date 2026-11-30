@@ -1847,7 +1847,25 @@ _SYSTEM_PREFIXES = (
     "\\\\",
 )
 
-_API_LIKE_RE = re_compile(r"(?:^|/)(?:api|rest|graphql|v\d+)(?:/|$)")
+
+_API_LIKE_RE = re_compile(
+    r"(?:^|/)"
+    r"(?:"
+    r"api"
+    r"|apis"
+    r"|rest"
+    r"|graphql"
+    r"|graphiql"
+    r"|rpc"
+    r"|jsonrpc"
+    r"|soap"
+    r"|odata"
+    r"|v[0-9]+"
+    r")"
+    r"(?:/|$)",
+    re_IGNORECASE,
+)
+
 
 _COMMON_FRONTEND_EXTS = (
     ".js", ".mjs", ".cjs", ".jsx", ".tsx", ".ts", ".vue", ".svelte",
@@ -1888,9 +1906,8 @@ def is_internal_route(value: str) -> bool:
 
     return (
         not normalized_lower.startswith(system_prefixes)
-        and not _API_LIKE_RE.search(value)
+        and not _API_LIKE_RE.search(normalized)
     )
-
 
 
 def is_sensitive_env_name(name: str) -> bool:
