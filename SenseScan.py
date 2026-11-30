@@ -1040,23 +1040,249 @@ USERNAME_NOISE = frozenset({
 })
 
 
+
 PLACEHOLDER_VALUES = frozenset({
-    "", "null", "none", "nil", "undefined", "true", "false", "nan",
-    "here", "your_password_here", "your_password", "your_api_key",
-    "your_secret", "your_token", "your_key", "your_key_here",
-    "your-token-here", "your-secret-here", "your-key-here",
-    "password", "passwd", "pwd", "changeme", "change_me", "change-me",
-    "example", "sample", "dummy", "placeholder", "insert_here",
-    "enter_your", "your_api_key_here", "todo", "fixme", "test",
-    "testing", "fake", "mock", "demo", "xxx", "xxxxxx",
-    "******", "***", "...", "???", "<password>", "<secret>",
-    "<token>", "<your-key>", "<api-key>", "n/a", "na", "empty",
-    "string", "integer", "boolean", "object", "array",
-    "bool", "float", "bytes", "byte", "bytearray", "dict", "list",
-    "tuple", "frozenset", "long", "short", "double", "char", "date",
-    "number", "bigint", "symbol", "void", "unknown", "never",
-    "uuid", "optional", "union",
+    # Empty and null-like values
+    "",
+    "null",
+    "none",
+    "nil",
+    "undefined",
+    "true",
+    "false",
+    "nan",
+    "inf",
+    "infinity",
+    "not_set",
+    "notset",
+    "unset",
+    "not_provided",
+    "not_available",
+    "not_applicable",
+    "n/a",
+    "na",
+    "n.a.",
+    "empty",
+    "missing",
+
+    # Generic placeholders
+    "placeholder",
+    "insert_here",
+    "insert_value",
+    "enter_value",
+    "replace_me",
+    "replace_this",
+    "replace_with_value",
+    "fill_me",
+    "fill_here",
+    "put_here",
+    "value_here",
+    "secret_here",
+    "key_here",
+    "token_here",
+    "password_here",
+    "your_value",
+    "your_secret",
+    "your_password",
+    "your_token",
+    "your_key",
+    "your_api_key",
+    "your_secret_key",
+    "your_access_token",
+    "your_private_key",
+    "your_client_secret",
+
+    # Credential-specific placeholders
+    "password",
+    "passwd",
+    "pwd",
+    "secret",
+    "token",
+    "apikey",
+    "api_key",
+    "api-key",
+    "secretkey",
+    "secret_key",
+    "secret-key",
+    "access_token",
+    "refresh_token",
+    "auth_token",
+    "bearer_token",
+    "private_key",
+    "client_secret",
+    "client_id",
+    "encryption_key",
+    "signing_key",
+
+    # Common placeholder variations
+    "your_password_here",
+    "your_api_key_here",
+    "your_secret_here",
+    "your_token_here",
+    "your_key_here",
+    "your_secret_key_here",
+    "your_access_token_here",
+    "your_private_key_here",
+    "your_client_secret_here",
+    "your-token-here",
+    "your-secret-here",
+    "your-key-here",
+    "your-password-here",
+    "your-api-key-here",
+    "insert_password",
+    "insert_token",
+    "insert_secret",
+    "insert_api_key",
+    "enter_password",
+    "enter_token",
+    "enter_secret",
+    "enter_api_key",
+
+    # Testing and demonstration values
+    "example",
+    "sample",
+    "dummy",
+    "test",
+    "testing",
+    "fake",
+    "mock",
+    "demo",
+    "prototype",
+    "fixture",
+    "test_value",
+    "test_password",
+    "test_token",
+    "test_secret",
+    "test_key",
+    "example_password",
+    "example_token",
+    "example_secret",
+    "example_key",
+    "sample_password",
+    "sample_token",
+    "sample_secret",
+    "sample_key",
+    "dummy_password",
+    "dummy_token",
+    "dummy_secret",
+    "dummy_key",
+    "fake_password",
+    "fake_token",
+    "fake_secret",
+    "fake_key",
+
+    # TODO and development markers
+    "todo",
+    "fixme",
+    "tbd",
+    "xxx",
+    "xxxx",
+    "xxxxxx",
+    "change_me",
+    "changeme",
+    "change-me",
+    "change_this",
+    "change-this",
+    "replace_me",
+    "replace-me",
+    "replace_this",
+    "replace-this",
+    "not_configured",
+    "not_implemented",
+    "default_value",
+    "default_password",
+    "default_token",
+    "default_secret",
+    "default_key",
+
+    # Redacted and masked values
+    "redacted",
+    "masked",
+    "hidden",
+    "removed",
+    "censored",
+    "obfuscated",
+    "********",
+    "******",
+    "*****",
+    "****",
+    "***",
+    "...",
+    "???",
+    "<redacted>",
+    "<masked>",
+    "<hidden>",
+    "<removed>",
+    "<password>",
+    "<secret>",
+    "<token>",
+    "<key>",
+    "<api-key>",
+    "<api_key>",
+    "<your-key>",
+    "<your_key>",
+    "<your-password>",
+    "<your_secret>",
+    "[redacted]",
+    "[masked]",
+    "[hidden]",
+    "[password]",
+    "[secret]",
+    "[token]",
+    "[api_key]",
+    "[your_api_key]",
+
+    # Programming language data types
+    "string",
+    "integer",
+    "int",
+    "boolean",
+    "bool",
+    "float",
+    "double",
+    "long",
+    "short",
+    "char",
+    "byte",
+    "bytes",
+    "bytearray",
+    "object",
+    "array",
+    "list",
+    "tuple",
+    "dict",
+    "dictionary",
+    "set",
+    "frozenset",
+    "number",
+    "bigint",
+    "symbol",
+    "void",
+    "unknown",
+    "never",
+    "any",
+    "uuid",
+    "optional",
+    "union",
+    "date",
+    "datetime",
+    "regexp",
+    "function",
+    "promise",
+
+    # Environment and configuration placeholders
+    "process.env",
+    "import.meta.env",
+    "os.environ",
+    "environment_variable",
+    "env_variable",
+    "env_var",
+    "your_env",
+    "your_environment",
+    "your_config",
+    "your_configuration",
 })
+
 
 PLACEHOLDER_EMAILS = frozenset({
     "user@example.com", "example@example.com", "test@test.com",
@@ -1194,25 +1420,82 @@ class ScanReport:
 
 # ───────────────────────── validators ─────────────────────────
 
+
 def is_valid_value(value: str, min_len: int = 3) -> bool:
     v = value.strip().strip("'\"`")
+
     if len(v) < min_len:
         return False
-    if v.lower() in PLACEHOLDER_VALUES:
+
+    low = v.casefold()
+
+    if low in PLACEHOLDER_VALUES:
         return False
-    if v.startswith(("${", "{{", "<%", "process.env", "import.meta.env",
-                     "os.environ", "getenv(", "%(")):
+
+    # Environment variable and template references
+    if low.startswith((
+        "${",
+        "{{",
+        "<%",
+        "process.env",
+        "import.meta.env",
+        "os.environ",
+        "getenv(",
+        "%(",
+    )):
         return False
+
     if any(marker in v for marker in ("${", "{{", "<%")):
         return False
-    low = v.lower()
-    if low.startswith(("your_", "example_", "sample_", "dummy_", "test_")):
+
+    # Generic placeholder prefixes
+    if low.startswith((
+        "your_",
+        "your-",
+        "example_",
+        "example-",
+        "sample_",
+        "sample-",
+        "dummy_",
+        "dummy-",
+        "test_",
+        "test-",
+        "fake_",
+        "fake-",
+        "placeholder_",
+        "placeholder-",
+        "insert_",
+        "insert-",
+        "enter_",
+        "enter-",
+        "replace_",
+        "replace-",
+    )):
         return False
-    if low.endswith(("_here", "_placeholder", "_example", "_sample")):
+
+    # Generic placeholder suffixes
+    if low.endswith((
+        "_here",
+        "-here",
+        "_placeholder",
+        "-placeholder",
+        "_example",
+        "-example",
+        "_sample",
+        "-sample",
+        "_dummy",
+        "-dummy",
+        "_test",
+        "-test",
+    )):
         return False
+
+    # Repeated single-character values
     if len(set(v)) == 1:
         return False
-    return v not in ("True", "False", "None", "NULL", "NULLPTR")
+
+    return True
+
 
 
 # Identifier-like values (req.body.password, userPassword) are code, not secrets.
